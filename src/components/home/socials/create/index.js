@@ -3,8 +3,9 @@ import { View, Text, Modal, TouchableOpacity, ScrollView, ActivityIndicator, Ale
 import { Ionicons } from "@expo/vector-icons";
 import { RichEditor } from 'react-native-pell-rich-editor';
 import * as ImagePicker from 'expo-image-picker';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import styles from "./style";
+import styles, { BOTTOM_INSET } from "./style";
 import { fetchSocial } from "../../../../fetcher/api";
 import { getItem, } from "../../../../shared/utils";
 import { Image } from "expo-image";
@@ -107,10 +108,21 @@ const MediaGrid = ({ media, onRemove, disabled }) => {
     );
 };
 
+// Android bật edge-to-edge nên Modal vẽ tràn xuống dưới thanh điều hướng hệ thống:
+// phải cộng thêm inset đáy thật, nếu không thanh điều hướng sẽ che mất nội dung sát đáy.
+// Phải nằm trong SafeAreaProvider đặt bên trong Modal để đo đúng cửa sổ của Modal.
+const BottomInsetView = ({ style, extra = 0, children }) => {
+    const insets = useSafeAreaInsets();
+    const paddingBottom = BOTTOM_INSET + extra + (Platform.OS === 'android' ? insets.bottom : 0);
+    return <View style={[style, { paddingBottom }]}>{children}</View>;
+};
+
 const PrivacySheet = ({ visible, value, onSelect, onClose }) => (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+        <SafeAreaProvider>
         <Pressable style={styles.sheetBackdrop} onPress={onClose}>
-            <Pressable style={styles.sheet}>
+            <Pressable>
+            <BottomInsetView style={styles.sheet} extra={8}>
                 <View style={styles.sheetHandle} />
                 <Text style={styles.sheetTitle}>Ai có thể xem bài viết của bạn?</Text>
                 {PRIVACY_OPTIONS.map(option => {
@@ -132,8 +144,10 @@ const PrivacySheet = ({ visible, value, onSelect, onClose }) => (
                         </TouchableOpacity>
                     );
                 })}
+            </BottomInsetView>
             </Pressable>
         </Pressable>
+        </SafeAreaProvider>
     </Modal>
 );
 
@@ -286,6 +300,7 @@ const PostCreate = ({ onClose, item, onSuccess }) => {
             statusBarTranslucent
             visible
             onRequestClose={onExit}>
+            <SafeAreaProvider>
             <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 {/* Header */}
                 <View style={styles.header}>
@@ -348,7 +363,7 @@ const PostCreate = ({ onClose, item, onSuccess }) => {
                 </ScrollView>
 
                 {/* Thêm vào bài viết */}
-                <View style={styles.footer}>
+                <BottomInsetView style={styles.footer}>
                     <View style={styles.addBar}>
                         <Text style={styles.addBarLabel}>Thêm vào bài viết của bạn</Text>
                         <View style={styles.addBarIcons}>
@@ -360,8 +375,9 @@ const PostCreate = ({ onClose, item, onSuccess }) => {
                             </TouchableOpacity>
                         </View>
                     </View>
-                </View>
+                </BottomInsetView>
             </KeyboardAvoidingView>
+            </SafeAreaProvider>
 
             <PrivacySheet
                 visible={showPrivacy}

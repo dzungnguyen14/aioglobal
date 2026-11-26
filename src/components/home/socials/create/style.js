@@ -1,7 +1,8 @@
 import { Platform, StatusBar, StyleSheet } from 'react-native';
 
 const TOP_INSET = Platform.OS === 'ios' ? 50 : (StatusBar.currentHeight ?? 24);
-const BOTTOM_INSET = Platform.OS === 'ios' ? 28 : 12;
+// Khoảng đệm đáy cơ bản; trên Android còn cộng thêm inset thanh điều hướng lúc render (BottomInsetView)
+export const BOTTOM_INSET = Platform.OS === 'ios' ? 28 : 12;
 const GAP = 4;
 
 export default StyleSheet.create({
@@ -175,7 +176,6 @@ export default StyleSheet.create({
   footer: {
     paddingHorizontal: 12,
     paddingTop: 8,
-    paddingBottom: BOTTOM_INSET,
     backgroundColor: '#fff',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#CED0D4',
@@ -224,7 +224,6 @@ export default StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingHorizontal: 16,
-    paddingBottom: BOTTOM_INSET + 8,
   },
   sheetHandle: {
     alignSelf: 'center',
